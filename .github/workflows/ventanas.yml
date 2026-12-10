@@ -8,6 +8,7 @@ on:
       - build.mjs
       - style.css
       - lecturas.enc
+      - art/**
   schedule:
     - cron: '17 3,4 * 11,12,1 *'
 permissions: {}
