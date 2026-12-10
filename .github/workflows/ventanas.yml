@@ -1,22 +1,26 @@
 name: Actualizar ventanas
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ventanas.yml
+      - build.mjs
+      - style.css
+      - lecturas.enc
   schedule:
     - cron: '17 3,4 * 11,12,1 *'
 permissions: {}
 concurrency:
-  group: github-pages
+  group: calendario-pages
   cancel-in-progress: false
 jobs:
-  publicar:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      publish: ${{ steps.periodo.outputs.publish }}
     steps:
       - name: Determinar si corresponde publicar
         id: periodo
@@ -24,10 +28,10 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           day=$(TZ=America/Argentina/Buenos_Aires date +%F)
-          if [[ "$EVENT_NAME" == "workflow_dispatch" || ( "$day" > 2026-11-28 && "$day" < 2027-01-08 ) ]]; then
+          if [[ "$EVENT_NAME" != "schedule" || ( "$day" > 2026-11-28 && "$day" < 2027-01-08 ) ]]; then
             echo "publish=yes" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         if: steps.periodo.outputs.publish == 'yes'
         with:
           persist-credentials: false
@@ -36,10 +40,25 @@ jobs:
         env:
           CALENDAR_KEY: ${{ secrets.CALENDAR_KEY }}
         run: node build.mjs
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5.0.0
         if: steps.periodo.outputs.publish == 'yes'
         with:
+          name: calendario-pages-${{ github.run_attempt }}
           path: dist
-      - uses: actions/deploy-pages@v4
-        if: steps.periodo.outputs.publish == 'yes'
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'yes'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Esperar disponibilidad del archivo
+        run: sleep 35
+      - uses: actions/deploy-pages@v5.0.1
         id: deploy
+        with:
+          artifact_name: calendario-pages-${{ github.run_attempt }}
