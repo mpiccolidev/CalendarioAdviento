@@ -44,7 +44,7 @@ if(today<START || today>END) {
     const b=Buffer.from((await readFile('lecturas.enc','utf8')).trim(),'base64');
     records=JSON.parse(decrypt(b,key));
   }
-  if(records.length!==days.length || records.some((v,i)=>v.date!==days[i]||!v.title||!v.note||!v.source||!v.art?.alt||!Number.isInteger(v.art.width ?? v.art.w)||!Number.isInteger(v.art.height ?? v.art.h)||!/^https:\/\/(?:www|press)\.vatican\.va\//.test(v.url)))throw Error('Revisar las 39 lecturas y sus referencias');
+  if(records.length!==days.length || records.some((v,i)=>v.date!==days[i]||!v.title||!v.note||!v.source||!v.art?.alt||!Number.isInteger(v.art.width ?? v.art.w)||!Number.isInteger(v.art.height ?? v.art.h)||!/^https:\/\/(?:(?:www|press)\.vatican\.va|(?:www\.)?franciscanos\.org|www\.carmelitas\.es|www\.cervantesvirtual\.com)\//.test(v.url)))throw Error('Revisar las 39 lecturas y sus referencias');
   const r=Object.fromEntries(records.map(v=>[v.date,v]));
   const hero='<div class="hero">'+star+'<p class="eyebrow">Adviento &amp; Navidad</p><h1>Un ratito de luz</h1><p>Te dejé una nota y una imagen para cada día. Abrí la de hoy o volvé a las anteriores, a tu ritmo.</p></div>';
   const jump='<a class="today" href="dia/'+today+'.html"><div><span class="eyebrow">'+e(cap(dates(today)))+'</span><strong>Abrir la ventana de hoy</strong></div><span aria-hidden="true">→</span></a>';
