@@ -1,0 +1,45 @@
+name: Actualizar ventanas
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3,4 * 11,12,1 *'
+permissions: {}
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Determinar si corresponde publicar
+        id: periodo
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          day=$(TZ=America/Argentina/Buenos_Aires date +%F)
+          if [[ "$EVENT_NAME" == "workflow_dispatch" || ( "$day" > 2026-11-28 && "$day" < 2027-01-08 ) ]]; then
+            echo "publish=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.periodo.outputs.publish == 'yes'
+        with:
+          persist-credentials: false
+      - name: Generar solo las lecturas habilitadas
+        if: steps.periodo.outputs.publish == 'yes'
+        env:
+          CALENDAR_KEY: ${{ secrets.CALENDAR_KEY }}
+        run: node build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.periodo.outputs.publish == 'yes'
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        if: steps.periodo.outputs.publish == 'yes'
+        id: deploy

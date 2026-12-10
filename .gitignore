@@ -1,0 +1,4 @@
+dist/
+.dist-*/
+lecturas.json
+CALENDAR_KEY.txt
