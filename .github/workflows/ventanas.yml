@@ -10,7 +10,7 @@ on:
       - lecturas.enc
       - art/**
   schedule:
-    - cron: '17 3,4 * 11,12,1 *'
+    - cron: '17 3,4,5,6 * 11,12,1 *'
 permissions: {}
 concurrency:
   group: calendario-pages
